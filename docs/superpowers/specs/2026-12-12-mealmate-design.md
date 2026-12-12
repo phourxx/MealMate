@@ -152,7 +152,7 @@ is pushed on top of either tab.
 
 - Riverpod without code generation, to keep the toolchain simple.
 - Plain `Navigator` and `NavigationBar`, no routing package.
-- Material 3 with a warm seed colour, following system light/dark mode.
+- Material 3 with a green seed colour (`0xFF2E7D4F`), following system light/dark mode.
 - "Surprise me" random meal and the YouTube link are additions the user saw
   and did not object to.
 - "Surprise me" fetches `random.php` first, showing a spinner on the button
