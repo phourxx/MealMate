@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'favourites/favourites_screen.dart';
 import 'meals/home_screen.dart';
 
-const _seedColour = Color(0xFFE07A3F);
+const _seedColour = Color(0xFF2E7D4F);
 
 class MealMateApp extends StatelessWidget {
   const MealMateApp({super.key});
