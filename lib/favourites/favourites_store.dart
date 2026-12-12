@@ -25,9 +25,10 @@ class FavouritesNotifier extends Notifier<List<MealSummary>> {
 
   @override
   List<MealSummary> build() {
-    final raw = _prefs.getString(_storageKey);
-    if (raw == null) return const [];
     try {
+      // getString throws if an older build stored another type here.
+      final raw = _prefs.getString(_storageKey);
+      if (raw == null) return const [];
       return (jsonDecode(raw) as List<dynamic>)
           .map((e) => MealSummary.fromJson(e as Map<String, dynamic>))
           .where((m) => m.id.isNotEmpty)

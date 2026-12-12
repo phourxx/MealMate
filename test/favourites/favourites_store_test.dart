@@ -64,6 +64,11 @@ void main() {
     expect(makeContainer(bad).read(favouritesProvider), isEmpty);
   });
 
+  test('stored value of the wrong type loads as empty', () async {
+    final bad = await mockPrefs({'favourites_v1': <String>['a']});
+    expect(makeContainer(bad).read(favouritesProvider), isEmpty);
+  });
+
   test('isFavouriteProvider tracks changes', () {
     final c = makeContainer(prefs);
     c.listen(isFavouriteProvider('a'), (_, _) {});

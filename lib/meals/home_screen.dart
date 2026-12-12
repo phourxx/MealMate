@@ -111,7 +111,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
           ),
-          _CategoryChips(searching: query.isNotEmpty),
+          _CategoryChips(
+            searching: query.isNotEmpty,
+            onSelected: _clearSearch,
+          ),
           Expanded(
             child: grid.view(
               loading: const LoadingGrid(),
@@ -134,10 +137,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _CategoryChips extends ConsumerWidget {
-  const _CategoryChips({required this.searching});
+  const _CategoryChips({required this.searching, required this.onSelected});
 
   /// While searching, no category is highlighted.
   final bool searching;
+
+  /// Called after a chip is tapped; Home clears any search here.
+  final VoidCallback onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -158,8 +164,10 @@ class _CategoryChips extends ConsumerWidget {
           return ChoiceChip(
             label: Text(name),
             selected: !searching && name == selected,
-            onSelected: (_) =>
-                ref.read(selectedCategoryProvider.notifier).select(name),
+            onSelected: (_) {
+              ref.read(selectedCategoryProvider.notifier).select(name);
+              onSelected();
+            },
           );
         },
       ),

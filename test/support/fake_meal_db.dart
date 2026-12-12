@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,6 +13,9 @@ class FakeMealDb {
 
   /// While true, every request fails as if the device were offline.
   bool offline = false;
+
+  /// When set, responses wait until it completes, like a slow network.
+  Completer<void>? gate;
 
   Map<String, List<Map<String, dynamic>>> categoryMeals = {
     'Beef': [summaryJson('1', 'Beef Wellington')],
@@ -29,6 +33,7 @@ class FakeMealDb {
     final endpoint = request.url.pathSegments.last;
     final query = request.url.query;
     requests.add(query.isEmpty ? endpoint : '$endpoint?$query');
+    await gate?.future;
     if (offline) throw const SocketException('offline');
     final params = request.url.queryParameters;
     final body = switch (endpoint) {

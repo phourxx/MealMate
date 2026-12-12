@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mealmate/meals/home_screen.dart';
@@ -96,5 +98,45 @@ void main() {
                 .text("You're offline. Check your connection and try again.")),
         findsOneWidget);
     expect(find.byType(MealDetailScreen), findsNothing);
+  });
+
+  testWidgets('switching category shows loading, not the old meals',
+      (tester) async {
+    await pumpHome(tester);
+    db.gate = Completer();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Chicken'));
+    await tester.pump();
+    expect(find.text('Beef Wellington'), findsNothing);
+    expect(find.byKey(const ValueKey('skeleton-card')), findsWidgets);
+    db.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Chicken Curry'), findsOneWidget);
+  });
+
+  testWidgets('a new search never shows the previous empty result',
+      (tester) async {
+    await pumpHome(tester);
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    db.gate = Completer();
+    await tester.enterText(find.byType(TextField), 'pie');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    expect(find.textContaining('No meals found'), findsNothing);
+    db.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Apple Pie'), findsOneWidget);
+  });
+
+  testWidgets('tapping a category during a search clears the search',
+      (tester) async {
+    await pumpHome(tester);
+    await tester.enterText(find.byType(TextField), 'pie');
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Chicken'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chicken Curry'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty);
   });
 }
