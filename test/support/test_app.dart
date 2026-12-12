@@ -20,6 +20,13 @@ class NoImageCache extends Fake implements CacheManager {
       const Stream.empty();
 }
 
+/// Overrides every outside dependency of the app with a fake.
+List<Override> fakeDependencies(SharedPreferences prefs, [FakeMealDb? db]) => [
+      sharedPreferencesProvider.overrideWithValue(prefs),
+      httpClientProvider.overrideWithValue((db ?? FakeMealDb()).client),
+      mealImageCacheProvider.overrideWithValue(NoImageCache()),
+    ];
+
 /// Wraps [child] with the app's providers, using fakes for every outside
 /// dependency.
 Widget testApp(
@@ -30,12 +37,7 @@ Widget testApp(
 }) {
   return ProviderScope(
     retry: (_, _) => null,
-    overrides: [
-      sharedPreferencesProvider.overrideWithValue(prefs),
-      httpClientProvider.overrideWithValue((db ?? FakeMealDb()).client),
-      mealImageCacheProvider.overrideWithValue(NoImageCache()),
-      ...overrides,
-    ],
+    overrides: [...fakeDependencies(prefs, db), ...overrides],
     child: MaterialApp(home: child),
   );
 }
