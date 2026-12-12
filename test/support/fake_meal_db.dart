@@ -18,6 +18,9 @@ class FakeMealDb {
     'Chicken': [summaryJson('2', 'Chicken Curry')],
   };
 
+  /// Fields replaced in every lookup/random meal.
+  Map<String, dynamic> detailOverrides = {};
+
   Map<String, List<Map<String, dynamic>>> searchResults = {
     'pie': [summaryJson('3', 'Apple Pie')],
   };
@@ -38,7 +41,7 @@ class FakeMealDb {
       'filter.php' => {'meals': categoryMeals[params['c']]},
       'search.php' => {'meals': searchResults[params['s']]},
       'lookup.php' || 'random.php' => {
-          'meals': [mealJson()]
+          'meals': [mealJson(overrides: detailOverrides)]
         },
       _ => throw StateError('unexpected $endpoint'),
     };

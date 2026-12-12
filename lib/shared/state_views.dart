@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../meals/app_error.dart';
 
@@ -71,5 +72,19 @@ class _CenteredMessage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+extension AsyncValueView<T> on AsyncValue<T> {
+  /// Like [AsyncValue.when], but a retry after an error shows [loading]
+  /// instead of the stale error, while a refresh of existing data keeps it.
+  Widget view({
+    required Widget loading,
+    required Widget Function(Object error) error,
+    required Widget Function(T data) data,
+  }) {
+    if (isLoading && (hasError || !hasValue)) return loading;
+    if (hasError) return error(this.error!);
+    return data(requireValue);
   }
 }
