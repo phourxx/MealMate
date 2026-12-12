@@ -4,13 +4,29 @@ String? _clean(Object? value) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
+const _youtubeHosts = {
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'youtu.be',
+};
+
+/// The link only if it is an https YouTube URL, so the app never opens other
+/// schemes or sites from API data.
+String? _youtubeUrl(Object? value) {
+  final url = _clean(value);
+  final uri = url == null ? null : Uri.tryParse(url);
+  if (uri == null || uri.scheme != 'https') return null;
+  return _youtubeHosts.contains(uri.host) ? url : null;
+}
+
 class Category {
   const Category({required this.name, required this.thumbUrl});
 
   factory Category.fromJson(Map<String, dynamic> json) => Category(
-        name: _clean(json['strCategory']) ?? '',
-        thumbUrl: _clean(json['strCategoryThumb']) ?? '',
-      );
+    name: _clean(json['strCategory']) ?? '',
+    thumbUrl: _clean(json['strCategoryThumb']) ?? '',
+  );
 
   final String name;
   final String thumbUrl;
@@ -27,12 +43,12 @@ class MealSummary {
 
   /// Accepts both TheMealDB's shape and this class's own [toJson] shape.
   factory MealSummary.fromJson(Map<String, dynamic> json) => MealSummary(
-        id: _clean(json['idMeal'] ?? json['id']) ?? '',
-        name: _clean(json['strMeal'] ?? json['name']) ?? '',
-        thumbUrl: _clean(json['strMealThumb'] ?? json['thumbUrl']) ?? '',
-        category: _clean(json['strCategory'] ?? json['category']),
-        area: _clean(json['strArea'] ?? json['area']),
-      );
+    id: _clean(json['idMeal'] ?? json['id']) ?? '',
+    name: _clean(json['strMeal'] ?? json['name']) ?? '',
+    thumbUrl: _clean(json['strMealThumb'] ?? json['thumbUrl']) ?? '',
+    category: _clean(json['strCategory'] ?? json['category']),
+    area: _clean(json['strArea'] ?? json['area']),
+  );
 
   final String id;
   final String name;
@@ -41,12 +57,12 @@ class MealSummary {
   final String? area;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'thumbUrl': thumbUrl,
-        'category': category,
-        'area': area,
-      };
+    'id': id,
+    'name': name,
+    'thumbUrl': thumbUrl,
+    'category': category,
+    'area': area,
+  };
 
   @override
   bool operator ==(Object other) => other is MealSummary && other.id == id;
@@ -97,13 +113,15 @@ class MealDetail {
       summary: MealSummary.fromJson(json),
       ingredients: ingredients,
       steps: steps,
-      youtubeUrl: _clean(json['strYoutube']),
+      youtubeUrl: _youtubeUrl(json['strYoutube']),
       tags: tags,
     );
   }
 
-  static final _stepPrefix =
-      RegExp(r'^(step\s*\d+[:.)]?|\d+[.)])\s*', caseSensitive: false);
+  static final _stepPrefix = RegExp(
+    r'^(step\s*\d+[:.)]?|\d+[.)])\s*',
+    caseSensitive: false,
+  );
 
   final MealSummary summary;
   final List<Ingredient> ingredients;

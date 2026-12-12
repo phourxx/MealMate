@@ -65,4 +65,35 @@ void main() {
     expect(d.tags, ['Meat', 'Casserole']);
     expect(d.youtubeUrl, 'https://www.youtube.com/watch?v=4aZr5hZXP_s');
   });
+
+  test('keeps https YouTube links', () {
+    for (final url in [
+      'https://www.youtube.com/watch?v=abc',
+      'https://youtube.com/watch?v=abc',
+      'https://m.youtube.com/watch?v=abc',
+      'https://youtu.be/abc',
+    ]) {
+      expect(MealDetail.fromJson(mealJson(overrides: {'strYoutube': url}))
+          .youtubeUrl, url);
+    }
+  });
+
+  test('drops links that are not https YouTube', () {
+    for (final url in [
+      'http://www.youtube.com/watch?v=abc',
+      'https://evil.example/watch?v=abc',
+      'https://youtube.com.evil.example/watch',
+      'https://notyoutube.com/watch',
+      'javascript:alert(1)',
+      'tel:+15555550123',
+      'intent://scan/#Intent;scheme=zxing;end',
+      'not a url',
+    ]) {
+      expect(
+          MealDetail.fromJson(mealJson(overrides: {'strYoutube': url}))
+              .youtubeUrl,
+          isNull,
+          reason: url);
+    }
+  });
 }
