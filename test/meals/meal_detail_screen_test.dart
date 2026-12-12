@@ -64,4 +64,32 @@ void main() {
     await tester.pump();
     expect(find.byTooltip('Remove from favourites'), findsOneWidget);
   });
+
+  testWidgets('back button sits on a tonal background over the photo',
+      (tester) async {
+    final prefs = await mockPrefs();
+    await tester.pumpWidget(testApp(
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => openMealDetail(context, '52772'),
+          child: const Text('open'),
+        ),
+      ),
+      prefs: prefs,
+      db: db,
+    ));
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final back = find.byTooltip('Back');
+    final backgrounds = find
+        .descendant(
+            of: find.ancestor(of: back, matching: find.byType(IconButton)),
+            matching: find.byType(Material))
+        .evaluate()
+        .map((e) => (e.widget as Material).color);
+    expect(backgrounds.any((c) => c != null && c.a > 0), true);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
 }

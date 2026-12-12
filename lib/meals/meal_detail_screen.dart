@@ -50,6 +50,14 @@ class _MealDetailBody extends StatelessWidget {
         SliverAppBar(
           pinned: true,
           expandedHeight: 300,
+          // Tonal background keeps the arrow readable over dark photos.
+          leading: Center(
+            child: IconButton.filledTonal(
+              tooltip: 'Back',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
           actions: [FavouriteButton(meal: summary, filled: true)],
           flexibleSpace: FlexibleSpaceBar(
             background: MealImage(url: summary.thumbUrl),
