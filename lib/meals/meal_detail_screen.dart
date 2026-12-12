@@ -132,3 +132,9 @@ class _MealDetailBody extends StatelessWidget {
     );
   }
 }
+
+void openMealDetail(BuildContext context, String mealId) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => MealDetailScreen(mealId: mealId)),
+  );
+}
